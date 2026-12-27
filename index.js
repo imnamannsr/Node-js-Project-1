@@ -1,8 +1,12 @@
 const express = require("express")
 const users = require("./MOCK_DATA.json")
+const fs = require("fs")
 
 const app = express();
 const PORT = 8000;
+
+//Middleware - Plugin
+app.use(express.urlencoded({extended:false}));
 
 //Routes 
 // GET /users  (/api/users - Throws json data for mobile phones, /users - Throws html data)
@@ -55,8 +59,11 @@ app
 // Post 
 
 app.post("/api/users", (req, res) => {
-    //Create new user
-    return res.json({ status: "Pending" });
+    const body = req.body;
+    users.push({...body, id: users.length+1});
+    fs.writeFile("./MOCK_DATA.json" , JSON.stringify(users), (err,data) => {
+        return res.json({status : "success", id: users.length});
+    });
 });
 
 app.listen(PORT, () => console.log(`Server Started at Port ${PORT}`))
