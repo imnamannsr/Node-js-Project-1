@@ -6,7 +6,13 @@ const app = express();
 const PORT = 8000;
 
 //Middleware - Plugin
+//Middleware in Express are functions that execute during the request-response cycle, with access to the request (req), response (res), and a next function to pass control forward.
 app.use(express.urlencoded({extended:false}));
+
+app.use((req,res,next) =>{
+    console.log("Hello from Middleware 1");
+    next(); //Automatically points to the next Middleware OR request!
+})
 
 //Routes 
 // GET /users  (/api/users - Throws json data for mobile phones, /users - Throws html data)
