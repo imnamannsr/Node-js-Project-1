@@ -22,33 +22,28 @@ app.get("/users", (req,res) => {
 
 //GET /users/1 and GET /api/users/2 (Dynamic path parameters)
 
-app.get("/api/users/:id", (req,res) =>{
-    const id = Number(req.params.id);
-    const user = users.find((user) => user.id === id);
-    return res.json(user);
-})
-
 app.get("/users/:id", (req,res) =>{
     const id = Number(req.params.id);
     const user = users.find((user) => user.id === id);
     const html = `
     <ul>
-        ${user.first_name}
+        <li>${user.first_name}</li>
     </ul>
     `;
     return res.send(html);
 })
 
-// Put and Delete
+// Patch and Delete
 
 app
     .route("/api/users/:id")
-    .get("/users/:id", (req,res) =>{
+    .get((req,res) =>{
         const id = Number(req.params.id);
         const user = users.find((user) => user.id === id);
+        if (!user) return res.status(404).json({error: "User not found"});
         return res.json(user);
     })
-    .put((req,res) => {
+    .patch((req,res) => {
         //Edit user with id
         return res.json({status : "Pending"});
     })
@@ -56,5 +51,12 @@ app
         //Delete user with id
         return res.json ({status : "Pending"});
     });
+
+// Post 
+
+app.post("/api/users", (req, res) => {
+    //Create new user
+    return res.json({ status: "Pending" });
+});
 
 app.listen(PORT, () => console.log(`Server Started at Port ${PORT}`))
