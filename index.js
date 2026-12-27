@@ -39,5 +39,22 @@ app.get("/users/:id", (req,res) =>{
     return res.send(html);
 })
 
-app.get("/api/users/1")
+// Put and Delete
+
+app
+    .route("/api/users/:id")
+    .get("/users/:id", (req,res) =>{
+        const id = Number(req.params.id);
+        const user = users.find((user) => user.id === id);
+        return res.json(user);
+    })
+    .put((req,res) => {
+        //Edit user with id
+        return res.json({status : "Pending"});
+    })
+    .delete((req,res) => {
+        //Delete user with id
+        return res.json ({status : "Pending"});
+    });
+
 app.listen(PORT, () => console.log(`Server Started at Port ${PORT}`))
