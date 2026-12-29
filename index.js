@@ -1,75 +1,77 @@
-const express = require("express")
-const users = require("./MOCK_DATA.json")
-const fs = require("fs")
+const express = require("express");
+const fs = require("fs");
+const users = require("./MOCK_DATA.json");
 
 const app = express();
 const PORT = 8000;
 
-//Middleware - Plugin
-//Middleware in Express are functions that execute during the request-response cycle, with access to the request (req), response (res), and a next function to pass control forward.
-app.use(express.urlencoded({extended:false}));
+// Middleware
+app.use(express.urlencoded({ extended: false }));
+app.use(express.json());
 
-app.use((req,res,next) =>{
-    console.log("Hello from Middleware 1");
-    next(); //Automatically points to the next Middleware OR request!
-})
+// Routes
 
-//Routes 
-// GET /users  (/api/users - Throws json data for mobile phones, /users - Throws html data)
-
-app.get("/api/users",(req,res) => {
+// GET /api/users - Returns JSON data
+app.get("/api/users", (req, res) => {
     return res.json(users);
-})
+});
 
-app.get("/users", (req,res) => {
+// GET /users - Returns HTML list
+app.get("/users", (req, res) => {
     const html = `
     <ul>
         ${users.map((user) => `<li>${user.first_name}</li>`).join("")}
     </ul>
     `;
-    res.send(html);
-})
+    return res.send(html);
+});
 
-//GET /users/1 and GET /api/users/2 (Dynamic path parameters)
-
-app.get("/users/:id", (req,res) =>{
+// GET /users/:id - Single user as HTML
+app.get("/users/:id", (req, res) => {
     const id = Number(req.params.id);
     const user = users.find((user) => user.id === id);
+    if (!user) return res.status(404).send("<h1>User not found</h1>");
+
     const html = `
     <ul>
         <li>${user.first_name}</li>
     </ul>
     `;
     return res.send(html);
-})
+});
 
-// Patch and Delete
-
+// GET, PATCH, DELETE /api/users/:id
 app
     .route("/api/users/:id")
-    .get((req,res) =>{
+    .get((req, res) => {
         const id = Number(req.params.id);
         const user = users.find((user) => user.id === id);
-        if (!user) return res.status(404).json({error: "User not found"});
+        if (!user) return res.status(404).json({ error: "User not found" });
         return res.json(user);
     })
-    .patch((req,res) => {
-        //Edit user with id
-        return res.json({status : "Pending"});
+    .patch((req, res) => {
+        // Edit user with id
+        return res.json({ status: "Pending" });
     })
-    .delete((req,res) => {
-        //Delete user with id
-        return res.json ({status : "Pending"});
+    .delete((req, res) => {
+        // Delete user with id
+        return res.json({ status: "Pending" });
     });
 
-// Post 
-
+// POST /api/users - Add new user to MOCK_DATA.json
 app.post("/api/users", (req, res) => {
     const body = req.body;
-    users.push({...body, id: users.length+1});
-    fs.writeFile("./MOCK_DATA.json" , JSON.stringify(users), (err,data) => {
-        return res.json({status : "success", id: users.length});
+    if (!body || !body.first_name || !body.last_name || !body.email || !body.gender || !body.jobTitle) {
+        return res.status(400).json({ message: "All fields are required!" });
+    }
+
+    const newUser = { ...body, id: users.length + 1 };
+    users.push(newUser);
+
+    fs.writeFile("./MOCK_DATA.json", JSON.stringify(users, null, 2), (err) => {
+        if (err) return res.status(500).json({ message: "Error saving user" });
+        return res.status(201).json({ status: "User Registered!", id: newUser.id });
     });
 });
 
-app.listen(PORT, () => console.log(`Server Started at Port ${PORT}`))
+app.listen(PORT, () => console.log(`Mock Server Started at Port ${PORT}`));
